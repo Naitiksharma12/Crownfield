@@ -21,10 +21,19 @@ label{display:block;margin-bottom:1rem;color:#b9a993}label input{display:block;w
 <form id="login" class="bar"><input id="pw" type="password" placeholder="Password" aria-label="Password" required><button>Log in</button></form>
 <div id="app" hidden>
  <div class="bar">
-  <button data-tab="Enquiries">Enquiries</button><button data-tab="Payments">Payments</button><button data-tab="settings">Settings</button>
+  <button data-tab="Enquiries">Enquiries</button><button data-tab="Payments">Payments</button><button data-tab="Works">Our work</button><button data-tab="settings">Settings</button>
   <button id="refresh">Refresh</button><button id="logout">Log out</button>
  </div>
  <input id="find" type="search" placeholder="Search name, phone, service" aria-label="Search" style="width:100%">
+ <form id="work" hidden>
+  <input name="id" type="hidden">
+  <label>Project title<input name="title" required maxlength="60"></label>
+  <label>Category<input name="category" maxlength="60"></label>
+  <label>Website link<input name="url" type="url"></label>
+  <label>Screenshot<input id="shot" type="file" accept="image/*"></label>
+  <label>Details<input name="description" maxlength="1000"></label>
+  <button>Save work</button> <button type="reset">Clear</button>
+ </form>
  <div id="list"></div>
  <form id="settings" hidden>
   <label>WhatsApp (with country code, digits only)<input name="whatsapp" pattern="[0-9]*"></label>
@@ -62,7 +71,9 @@ function draw() {
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   const isSet = tab === "settings";
   $("settings").hidden = !isSet; $("find").hidden = isSet; $("list").replaceChildren();
-  if (isSet) return;
+  if (isSet) { $("work").hidden = true; return; }
+  $("work").hidden = tab !== "Works";
+  if (tab === "Works") return drawWorks();
   const q = $("find").value.toLowerCase();
   const items = data[tab].filter(x => Object.values(x).join(" ").toLowerCase().includes(q));
   if (!items.length) $("list").append(el("article", "Nothing here yet."));
@@ -79,6 +90,34 @@ function draw() {
     a.append(s); $("list").append(a);
   });
 }
+function drawWorks() {
+  const q = $("find").value.toLowerCase();
+  (data.Works || []).filter(w => (w.title + w.category).toLowerCase().includes(q)).forEach(w => {
+    const a = document.createElement("article"), edit = el("button", "Edit"), del = el("button", "Delete");
+    a.append(el("h3", w.title), el("p", w.category + "\n" + w.description));
+    edit.onclick = () => { ["id", "title", "category", "url", "description"].forEach(k => $("work").elements[k].value = w[k]); $("shot").value = ""; $("work").scrollIntoView(); };
+    let sure = false;
+    del.onclick = () => { if (!sure) { sure = true; del.textContent = "Tap again to delete"; return; } call({ action: "deleteWork", work: { id: w.id } }); };
+    a.append(edit, " ", del); $("list").append(a);
+  });
+}
+/* shrink the screenshot so it fits in one sheet cell */
+async function shrink(file) {
+  const img = await createImageBitmap(file), c = document.createElement("canvas");
+  c.width = 640; c.height = 400;
+  const s = Math.max(640 / img.width, 400 / img.height);
+  c.getContext("2d").drawImage(img, (640 - img.width * s) / 2, 0, img.width * s, img.height * s);
+  let q = .8, out = c.toDataURL("image/jpeg", q);
+  while (out.length > 48000 && q > .2) out = c.toDataURL("image/jpeg", q -= .1);
+  return out;
+}
+$("work").onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, work = Object.fromEntries(["id", "title", "category", "url", "description"].map(k => [k, form.elements[k].value]));
+  if ($("shot").files[0]) work.image = await shrink($("shot").files[0]);
+  if (await call({ action: "saveWork", work })) { form.reset(); form.elements.id.value = ""; $("msg").textContent = "Saved."; }
+};
+$("work").onreset = () => $("work").elements.id.value = "";
 $("login").onsubmit = e => { e.preventDefault(); password = $("pw").value; call({ action: "list" }); };
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
 $("find").oninput = draw;
