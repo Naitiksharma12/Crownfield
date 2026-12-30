@@ -113,6 +113,7 @@ section{color:var(--text)}
 /* ---------- CrownField additions (same theme) ---------- */
 [hidden]{display:none!important}
 .m-br{display:none}
+@media(max-width:480px){.nav-work{display:none}}
 @media(max-width:480px){.logo{font-size:17px;letter-spacing:.08em}.nav-list{gap:.9rem;font-size:1rem}}
 @media(max-width:768px){.m-br{display:block}}
 @media(max-width:1023px){body,a{cursor:auto}}
@@ -167,6 +168,7 @@ body.view-open #cursor{display:none}
  <nav>
   <a href="#home" data-cursor="400" class="logo" aria-label="CrownField Technologies home">CR<i></i>WNFIELD</a>
   <ul class="nav-list">
+   <li class="nav-work"><a href="work.html" data-cursor="100">Work</a></li>
    <li><a href="#enquiry" data-view data-cursor="100">Enquiry</a></li>
    <li><a href="#pay" data-view data-cursor="100">Pay</a></li>
    <li class="has-dropdown">
@@ -175,6 +177,7 @@ body.view-open #cursor{display:none}
      <li><a href="#home">Home</a></li>
      <li><a href="#craft">Services</a></li>
      <li><a href="#guild">About us</a></li>
+     <li><a href="work.html" data-page>Our work</a></li>
      <li><a href="#contact">Contact us</a></li>
      <li><a href="#enquiry" data-view>Enquiry</a></li>
      <li><a href="#pay" data-view>Payment</a></li>
@@ -191,6 +194,7 @@ body.view-open #cursor{display:none}
   <div class="container" style="max-width:none;padding:0 1rem">
    <h1 id="main-title" class="title">BUILD <span class="text-outline">WITH</span> <br class="m-br">CROWNFIELD</h1>
    <p id="main-description" class="subtitle">We design and build <strong>websites</strong> that show your business at its best, helping you <strong>win trust</strong> and <strong>get enquiries online.</strong></p>
+   <a class="btn solid" href="work.html" style="margin-top:1.5rem;position:relative;z-index:2">See our work</a>
   </div>
  </section>
 
@@ -550,7 +554,8 @@ document.querySelectorAll(".has-dropdown").forEach(s => {
   if (Dn) tl.fromTo(ul, { backgroundColor: "rgba(12,10,7,0)" }, { backgroundColor: "rgba(12,10,7,0.9)", duration: .5 }, 0);
   items.forEach(li => li.addEventListener("click", e => {
     const a = e.target.closest("a"); e.preventDefault(); e.stopPropagation();
-    if (a && a.hasAttribute("data-view")) { location.hash = a.hash; tl.reverse(); }
+    if (a && a.hasAttribute("data-page")) { location.href = a.href; }
+    else if (a && a.hasAttribute("data-view")) { location.hash = a.hash; tl.reverse(); }
     else if (a && a.hash) { smoother ? smoother.scrollTo(a.hash, true) : document.querySelector(a.hash).scrollIntoView(); tl.reverse(); } else tl.reverse();
   }));
   if (Dn) s.addEventListener("click", () => { (tl.reversed() || (!tl.reversed() && tl.paused())) ? tl.play() : tl.reverse(); });
