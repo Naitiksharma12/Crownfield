@@ -153,6 +153,37 @@ body.view-open #cursor{display:none}
 #qr img,#qr svg{width:180px;height:180px;display:block}
 
 @media (prefers-reduced-motion:reduce){#main-header,#content,#main-title,#main-description{opacity:1!important}#loader{display:none}}
+/* ---------- refreshed design ---------- */
+.btn{border-radius:999px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem;position:relative;z-index:2}
+#home .hero-cta .btn:not(.solid){background:rgba(18,15,11,.7)}
+#home .hero-cta .btn:not(.solid):hover{background:var(--text);color:var(--bg)}
+@media(max-width:767px){
+ #main-header{padding:calc(.5rem + env(safe-area-inset-top,0px)) 0 .5rem;border-bottom:1px solid var(--line)}
+ .nav-list a[href="#enquiry"][data-view]:not(.dropdown a){border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem}
+ #home{min-height:100svh;padding:5rem 0 calc(1.75rem + env(safe-area-inset-bottom,0px))}
+ #main-title{text-shadow:0 2px 24px var(--bg)}
+ #main-description{font-size:1.05rem;line-height:1.5;text-shadow:0 1px 12px var(--bg)}
+ .hero-cta .btn{flex:1 1 9rem;padding:.75rem 1rem}
+ #craft,#guild,#contact{min-height:0;padding:4rem 0}
+ .marquee{font-size:56px;margin-bottom:2.5rem}
+ .cols{grid-template-columns:1fr 1fr;gap:.75rem}
+ .cols>div{min-width:0;padding:1rem .8rem;border:1px solid var(--line);border-radius:16px;background:rgba(18,15,11,.78)}
+ .cols h3{font-size:1.6rem;padding-bottom:.5rem;margin-bottom:.5rem;border-color:var(--line)}
+ .cols li{font-size:.86rem;line-height:1.35;padding:.35rem 0;color:var(--text)}
+ .cols li:before{display:none}
+ .cols li div{mix-blend-mode:normal}
+ .guild-copy{padding:1.75rem 1.1rem;border-radius:20px;background:rgba(18,15,11,.66)}
+ .strip-row{font-size:40px}.strip-row.first{margin-top:2.5rem}.strip-row+.strip-row{margin-top:1.75rem}
+ .contact-list{border-top:0;display:grid;gap:.75rem}
+ .contact-list a{flex-direction:column;gap:.15rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:16px;background:rgba(18,15,11,.78);overflow-wrap:anywhere}
+ .contact-list strong{font-size:1.75rem}
+ .cta-row .btn{flex:1 1 100%}
+ .view{padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem calc(3rem + env(safe-area-inset-bottom,0px))}
+ .view-top{margin-bottom:1.75rem}.view .title{font-size:44px}
+ #qr{margin:0 auto}
+}
+@media(max-width:360px){.cols{grid-template-columns:1fr}}
 </style>
 <script type="importmap">
 {"imports":{
@@ -194,7 +225,7 @@ body.view-open #cursor{display:none}
   <div class="container" style="max-width:none;padding:0 1rem">
    <h1 id="main-title" class="title">BUILD <span class="text-outline">WITH</span> <br class="m-br">CROWNFIELD</h1>
    <p id="main-description" class="subtitle">We design and build <strong>websites</strong> that show your business at its best, helping you <strong>win trust</strong> and <strong>get enquiries online.</strong></p>
-   <a class="btn solid" href="work.html" style="margin-top:1.5rem;position:relative;z-index:2">See our work</a>
+   <div class="hero-cta"><a class="btn solid" href="work.html">See our work</a><a class="btn" href="#enquiry" data-view>Send an enquiry</a></div>
   </div>
  </section>
 
@@ -470,10 +501,18 @@ varying float vScale;
 varying vec3 vPos;
 varying vec3 vColor;
 varying float vVawe;
+uniform float uSpin;
+vec3 spin(vec3 p){
+  float a = uTime * uSpin, c = cos(a), s = sin(a);
+  p.xz = mat2(c,-s,s,c) * p.xz;
+  p.yz = mat2(.94,.342,-.342,.94) * p.yz;
+  p.xy = mat2(.955,-.296,.296,.955) * p.xy;
+  return p;
+}
 void main(){
   float progress = uProgress * 1.999;
   float fractProgress = fract(progress);
-  vec3 posA = mix(position,position2,step(1.,progress));
+  vec3 posA = mix(spin(position),position2,step(1.,progress));
   vec3 posB = mix(position2,position3,step(1.,progress));
   vec3 mixedPosition = mix(posA,posB,smoothstep(0.01,0.99,fractProgress));
   vec4 wPos = modelMatrix * vec4(vec3(0),1.0);
@@ -585,11 +624,12 @@ function fitTitle(){
 
 const palette = [new THREE.Color("#d9b892"), new THREE.Color("#c47a52"), new THREE.Color("#e8cfae"), new THREE.Color("#a86848"), new THREE.Color("#f4ece2"), new THREE.Color("#c99a6e")];
 const Ss = {
-  uOpacity: { value: Dn ? .5 : 1 }, uProgress: { value: 0 }, uIntro: { value: 0 }, uTime: { value: 0 },
+  uOpacity: { value: Dn ? .5 : 1 }, uProgress: { value: 0 }, uIntro: { value: 0 }, uTime: { value: 0 }, uSpin: { value: reduce ? 0 : .14 },
   uCursor: { value: new THREE.Vector2() },
   uColorA: { value: new THREE.Color("#d9b892") }, uColorD: { value: new THREE.Color("#c47a52") }
 };
 
+const touch = matchMedia("(hover: none)").matches;
 const scene = new THREE.Scene();
 const Ih = document.getElementById("cursor");
 let Oh = 16, Nh = 1;
@@ -658,7 +698,6 @@ const dust = makeDust(700);
 
 /* ---------- shapes: particles mapped onto the three object images ---------- */
 const SHAPES = {
-  pavilion: { src: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_083329_68b0ca3f-6258-4754-9fba-bd40cf713b1a.png&w=1200&q=90", width: 13 },
   dome: { src: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_083327_11ed27de-4ed3-4b0e-84f7-b730a41b8777.png&w=1200&q=90", width: 12 },
   column: { src: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_083329_f17edee0-14be-4e87-9f31-f75cf8a6157b.png&w=1200&q=90", height: 10.5 }
 };
@@ -703,9 +742,24 @@ function shuffle(s){
   for (let n = e - 1; n > 0; n--) { const i = Math.floor(Math.random() * (n - 1)); const r = [s.getX(n), s.getY(n), s.getZ(n)], o = [s.getX(i), s.getY(i), s.getZ(i)]; s.array.set(o, n * t); s.array.set(r, i * t); }
 }
 
-function fallbackPositions(count){
-  const out = new Float32Array(count * 3);
-  for (let n = 0; n < count; n++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(5.5); out.set([v.x, v.y, v.z], n * 3); }
+
+/* ---------- globe: real continents, grid, flight arcs and an orbit ring ---------- */
+const LAND = Uint8Array.from(atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/z////3EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/++f///wcAAPADgAEAAOADAAAAAAAAAAAAAAAg3N4f/v///wcAAB8AAAAAAAA4AAAAAAAAAAAAAAADAOAH/P///wcAAA4AAAAAAAAwAAAAAAAAAAAAAAC8cQwBAP///wcAAAAAAIAHAMD/DwDwAAAAAAAAAOAAAAAAAPz//wMAAAAAAGAAAPz/AQAAAAAAAAAAAOBdc/MDAPj//wEAAAAAABjAwP///z9gAAAAA4AAAED8A/P/AOD//wEAAAAAADjg/v///z//HwCAAPj/A0/8X4PwB/D//wAAAOA/AADh/v///////wM+A/7///8Pw56BB+D/DwAAAPz/Y+zf/f//////////N/D///////+Bf/D/AQAAAP7/x////v//////////GP7//////7/wJ+AfAH4AAD9++P//////////////AOD//////88GH8AfAAwAwJ////////////////9/APz//////wNxDIAPAAAA8M///////////////98/APzf/////wHwAwAGAAAA+M///////////////+ADAPAB+P///wHwMwAAAAAA8A//////////////ZBgAAIACgP///wPgfwAAAAAQAAf///////////8fAA4AACAAAP///z/gfwAAAAAwYMf///////////8PAB8AAAQAAP7////5/wMAAABoQOj///////////8DAA8AAAAAgPz////5/wcAAADs+P////////////9/AAcAAAAAAPj////7/wMAAADg+f////////////9/AAEAAAAAAPj/////zwAAAAAw/v////////////+/AAAAAAAAAPD/////Gw4AAACg//////////////8fAAAAAAAAAOD/////HxAAAADA//////////////8fAAAAAAAAAOD//////wAAAACA//9P/vj///////8PAAAAAAAAAOD/////EwAAAACA//wHfPz////////HAAAAAAAAAOD/////AQAAAAD8g/EH8Pj////////gAAAAAAAAAOD/////AAAAAAD8Aebn+fH//////z8AAAAAAAAAAOD///9/AAAAAAD8AGT8//H//////xpgAAAAAAAAAMD///8/AAAAAAD8AMT8//H/////fzggAAAAAAAAAID///8fAAAAAABwdAD8/////////zE4AAAAAAAAAID///8fAAAAAACwfwBD/////////zA/AAAAAAAAAAD+//8PAAAAAAD4fwAA/////////wAHAAAAAAAAAAD8//8DAAAAAAD8/2OA/////////4EAAAAAAAAAAADo//8DAAAAAAD8/+///////////wEAAAAAAAAAAADo/wkCAAAAAAD+//////z//////wEAAAAAAAAAAADYfwACAAAAAID///8///n//////wEAAAAAAAAAAACgfwAWAAAAAMD///9//+H//////wAAAAAAAAAAAAAgfwAAAAAAAMD///9//jPg////fwAAAAAAAAAAAAAAfgAAAAAAAOD//////H/A////PwEAAAAAAAAAAAAAfAAIAAAAAOD//////f/A/+f/BwAAAAAAAAAAAAAAfDBwAAAAAOD/////+X8A/sN/AAAAAAAAAAAAAAAA+DgAAwAAAOD/////+T8A/oB/AwAAAAAAAAAAAAAA4B8AAAAAAOD/////8x8AfoB/AAMAAAAAAAAAAAAAgPwAAAAAAOD/////8wcAPoD+AAEAAAAAAAAAAAAAAPgBAAAAAOD/////7wEAHAD+AQEAAAAAAAAAAAAAAMAAAAAAAOD/////PwAAHAD8AQQAAAAAAAAAAAAAAICAAgAAAMD/////HwMAGADgAAoAAAAAAAAAAAAAAADBfgAAAID//////wMAGABAAAAAAAAAAAAAAAAAAADy/wAAAID//////wEAIAAGAAwAAAAAAAAAAAAAAADw/wEAAAD//////wEAIAAIAAgAAAAAAAAAAAAAAADw/x8AAAD8+P///wAAAAAZYAAAAAAAAAAAAAAAAADg/z8AAAAAwP///wAAAAAbMAAAAAAAAAAAAAAAAADw/z8AAAAAwP//fwAAAAAWfAAAAAAAAAAAAAAAAAD4/38AAAAAwP//HwAAAAAcficAAAAAAAAAAAAAAAD8//8BAAAAwP//DwAAAAAYPiABAAAAAAAAAAAAAAD8//8DAAAAwP//BwAAAAA4vgEaAAAAAAAAAAAAAAD8//8/AAAAgP//BwAAAABwEBL+AAAAAAAAAAAAAAD8////AAAAAP//AwAAAABgAADwAQAAAAAAAAAAAAD8////AQAAAP//AwAAAADABADyAwEAAAAAAAAAAAD4////AQAAAP7/AwAAAAAAHADwBgQAAAAAAAAAAADw////AAAAAP7/BwAAAAAAAAQADAAAAAAAAAAAAADw//9/AAAAAP7/BwAAAAAAAAAAAAAAAAAAAAAAAADg//9/AAAAAP7/BwAAAAAAAICHAAAAAAAAAAAAAADg//8/AAAAAP//BwEAAAAAANDHAAAAAAAAAAAAAADA//8/AAAAAP//hwMAAAAAAPjHAQAAAAAAAAAAAAAA//8/AAAAAP//4QEAAAAAAPzfAQAAAAAAAAAAAAAA/v8/AAAAAP//4AEAAAAAAP7/AwAAAAAAAAAAAAAA/v8fAAAAAP5/wAAAAAAAgP//ByAAAAAAAAAAAAAA/v8fAAAAAP7/4AAAAAAA4P//D0AAAAAAAAAAAAAA/v8HAAAAAPz/4AAAAAAA8P//HwAAAAAAAAAAAAAA/v8AAAAAAPx/YAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/38AAAAAAPgfAAAAAAAA4P//PwAAAAAAAAAAAAAA/z8AAAAAAPAPAAAAAAAA4P//PwAAAAAAAAAAAAAA/x8AAAAAAPAHAAAAAAAA4B/+PwAAAAAAAAAAAAAA/w8AAAAAAPABAAAAAAAA4Af0HwAAAAAAAAAAAAAA/wMAAAAAAAAAAAAAAAAAAADwDwAIAAAAAAAAAACA/wMAAAAAAAAAAAAAAAAAAADgDwAQAAAAAAAAAACA/wEAAAAAAAAAAAAAAAAAAADAAgBwAAAAAAAAAACAfwAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAQAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAMAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAIADAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAgwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAADwAAAR4Pv4HAAAAAAAAAAAAAAAACAAAAAAAAAAA4P8/4P//////BwAAAAAAAAAAAAAAPwAAAAAAAADg//8//P///////wMAAAAAAAAAAACAewAAAADI/v////8///////////8BAAAAAAAAABAAeAAAAID///////////////////8DAAAAAAAe4P//fwAAAMD//////////////////38AAADA////////BwAAAPz//////////////////x8AAEDz//////8/AAAA8P///////////////////x8AABj///////8PAIAH/////////////////////38AAADA//////8/gPAD4P///////////////////wcAAAD+////////P4Dx/////////////////////w8AAAD8//////////////////////////////////8A/wMA/v//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////"), c => c.charCodeAt(0));
+const isLand = (lat, lon) => { const x = Math.min(239, Math.floor((lon + 180) / 1.5)), y = Math.min(119, Math.floor((90 - lat) / 1.5)), i = y * 240 + x; return LAND[i >> 3] >> (i & 7) & 1; };
+function globePositions(count){
+  const R = 4, D = Math.PI / 180, out = new Float32Array(count * 3);
+  const vec = (lat, lon, r) => new THREE.Vector3(Math.cos(lat * D) * Math.sin((lon - 78) * D), Math.sin(lat * D), Math.cos(lat * D) * Math.cos((lon - 78) * D)).multiplyScalar(r);
+  const any = () => [Math.asin(Math.random() * 2 - 1) / D, Math.random() * 360 - 180];
+  const hub = [28.6, 77.2], ends = [[51.5, -.1], [25.2, 55.3], [1.35, 103.8], [-33.9, 151.2], [35.7, 139.7], [-1.3, 36.8]];
+  for (let n = 0; n < count; n++) {
+    const k = Math.random(); let v;
+    if (k < .68) { let p = any(); while (!isLand(p[0], p[1])) p = any(); v = vec(p[0], p[1], R); }
+    else if (k < .78) { const p = any(); if (k < .73) p[0] = Math.round(p[0] / 30) * 30; else p[1] = Math.round(p[1] / 30) * 30; v = vec(p[0], p[1], R); }
+    else if (k < .82) { const p = any(); v = vec(p[0], p[1], R); }
+    else if (k < .91) { const e = ends[n % ends.length], t = Math.random(); v = vec(...hub, 1).lerp(vec(...e, 1), t).normalize().multiplyScalar(R * (1 + Math.sin(Math.PI * t) * .22)); }
+    else { const a = Math.random() * 360; v = vec((Math.random() - .5) * 1.2, a, R * (1.2 + (Math.random() - .5) * .025)); }
+    out.set([v.x, v.y, v.z], n * 3);
+  }
   return new THREE.BufferAttribute(out, 3);
 }
 
@@ -716,7 +770,7 @@ async function buildMorph(onStep){
   for (let p = 0; p < e; p++) { const S = new THREE.Vector3().randomDirection(); nrm.set([S.x, S.y, S.z], p * 3); }
   const tick = () => new Promise(r => setTimeout(r, 30));
   /* if an image link ever stops working, use a simple particle sphere so the site still opens */
-  const [a1, a2, a3] = await Promise.all([SHAPES.pavilion, SHAPES.dome, SHAPES.column].map(sh => imagePositions(sh, e).catch(() => fallbackPositions(e))));
+  const [a1, a2, a3] = await Promise.all([Promise.resolve(globePositions(e)), ...[SHAPES.dome, SHAPES.column].map(sh => imagePositions(sh, e).catch(() => globePositions(e)))]);
   shuffle(a1); g.setAttribute("position", a1); onStep(); await tick();
   g.setAttribute("position2", a2); onStep(); await tick();
   g.setAttribute("position3", a3); onStep(); await tick();
@@ -764,7 +818,7 @@ function start(){
       gsap.to(o.chars, { y: 0, rotate: 0, autoAlpha: 1, stagger: { amount: a / 2 }, ease: "power3.out", scrollTrigger: { trigger: o.elements[0], start: `top ${Dn ? "60%" : "90%"}`, end: () => `+=${innerHeight * (Dn ? 1 : 1.5) / 2}px` } });
     });
   gsap.to(dust.rotation, { y: Math.PI * 2, x: Math.PI * 2, scrollTrigger: { trigger: document.body, scrub: 1, start: "top top", end: "bottom bottom" } });
-  const r = Dn ? .5 : 1, P = STOPS.map(v => v.clone().multiplyScalar(r));
+  const r = Dn ? .5 : 1, P = Dn ? [[0, 2], [0, -.5], [0, -1.2]].map(a => new THREE.Vector3(a[0], a[1], 0)) : STOPS.map(v => v.clone().multiplyScalar(r));
   Ql.fromTo(Li.position, { x: P[0].x, y: P[0].y, z: P[0].z }, { duration: 1, x: P[1].x, y: P[1].y, z: P[1].z, ease: "power3.inOut" });
   Ql.to(Li.position, { duration: 1, x: P[2].x, y: P[2].y, z: P[2].z, ease: "power3.inOut" });
   Li.position.copy(P[0]);
@@ -782,14 +836,16 @@ function frame(){
   const s = clock.getDelta(), e = clock.getElapsedTime();
   Ss.uTime.value = e; grain.uniforms.uTime.value = e;
   camera.lookAt(0, 0, 0);
+  Ss.uOpacity.value = Dn ? .95 - .55 * Math.min(1, scrollY / innerHeight) : 1;
+  if (touch) Ra.set(0, 0);
   composer.render();
   ray.setFromCamera(Ra, camera);
-  const hit = ray.intersectObject(plane)[0] || {}, { point: i = new THREE.Vector2(0, 0) } = hit;
+  const hit = touch ? { point: new THREE.Vector3(99, 99, 1) } : ray.intersectObject(plane)[0] || {}, { point: i = new THREE.Vector2(0, 0) } = hit;
   if (!Dn && glow) { glow.scale.setScalar(THREE.MathUtils.lerp(glow.scale.x, Nh, s * 10)); glow.position.lerp(new THREE.Vector3(i.x, i.y, p0), s * 6); }
   camera.position.lerp(new THREE.Vector3(Ra.x * 4, Ra.y * 4, camera.position.z), s * 4);
   Ss.uCursor.value.lerp(new THREE.Vector2(i.x, i.y), s * 4);
   if (!Dn) gsap.set(Ih, { width: THREE.MathUtils.lerp(gsap.getProperty(Ih, "width"), Oh, s * 10) });
-  if (Li) { Li.rotation.y = Math.sin(e * .5) * .15; Li.rotation.z = Math.sin(-e * .5) * .15; Li.scale.setScalar(Math.min(1, camera.aspect / 1.25, innerHeight / 720)); }
+  if (Li) { Li.rotation.y = Math.sin(e * .5) * .15; Li.rotation.z = Math.sin(-e * .5) * .15; Li.scale.setScalar(Dn ? Math.min(1, camera.aspect * 1.4) : Math.min(1, camera.aspect / 1.25, innerHeight / 720)); }
   camera.updateProjectionMatrix();
   requestAnimationFrame(frame);
 }
